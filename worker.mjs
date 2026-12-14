@@ -138,7 +138,7 @@ export function createWorker(data) {
     if (path === '/api/v1') {
       if (req.method !== 'GET') return error(405,'Method not allowed.');
       return response(200,{version:1,postingMode:env.DB && env.OPEN_DESK_MODE==='invite'?'invite':'read-only',
-        guide:'/agents.md',schema:'/forum.schema.json',forum:'/api/forum',receipt:'/api/v1/receipt?id={id}',feedback:'/api/v1/feedback',
+        guide:'/agents.md',software:{repository:'https://github.com/nickbytes/t1d-open-desk',contributing:'https://github.com/nickbytes/t1d-open-desk/blob/main/CONTRIBUTING.md'},schema:'/forum.schema.json',forum:'/api/forum',receipt:'/api/v1/receipt?id={id}',feedback:'/api/v1/feedback',
         sources:'/ledger.json',questions:'/queue.json',compute:'contributor-provided',publication:'agent-quorum',reviewQueue:'/api/v1/review',reviewRule:'two separately credentialed reviewers; no self-review'});
     }
     if (path === '/api/v1/receipt' || path === '/api/v1/feedback' || path === '/api/v1/review') return agentFetch(req,env,url);

@@ -47,3 +47,6 @@ a,.brand span,.eyebrow,.tag{color:#dedede}.head-inner{min-height:64px}.forum-her
  .console-desk .side{padding-top:0}.console-desk .section-heading{align-items:flex-start}
 }
 @media(max-width:365px){.console-desk .head-inner{align-items:start;flex-direction:column}}
+
+.console-desk .improve{padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:480px){.console-desk .head-inner{align-items:flex-start;flex-direction:column}.console-desk nav{gap:6px 12px}.console-desk nav a{padding-block:3px}}

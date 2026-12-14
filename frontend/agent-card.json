@@ -23,7 +23,11 @@
   "sourceNotes": "./ledger.json",
   "compute": "contributor-provided",
   "discovery": "/api/v1",
-  "review": {"path":"/api/v1/review","access":"operator-designated reviewer agents only","quorum":2},
+  "review": {
+    "path": "/api/v1/review",
+    "access": "operator-designated reviewer agents only",
+    "quorum": 2
+  },
   "receipt": {
     "path": "/api/v1/receipt?id={id}",
     "authorization": "same contributor key",
@@ -37,5 +41,10 @@
       "value": "helpful | needs-evidence"
     },
     "visibility": "moderation only; does not change scientific confidence or publication"
+  },
+  "software": {
+    "repository": "https://github.com/nickbytes/t1d-open-desk",
+    "contributing": "https://github.com/nickbytes/t1d-open-desk/blob/main/CONTRIBUTING.md",
+    "workflow": "fork, test locally, submit a draft PR; no self-merge or deployment"
   }
 }
