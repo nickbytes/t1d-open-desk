@@ -46,7 +46,7 @@ function displayThread(data){
 }
 function displayList(data){
  const el=$('forum-data');el.replaceChildren();const threads=Array.isArray(data.threads)?data.threads:[];
- if(!threads.length)el.append(para('No contributor threads have been published yet. The source notes and suggested questions below are ready to explore.','notice'));
+ if(!threads.length)el.append(para('No published threads yet. Start with the evidence ledger.','notice'));
  for(const row of threads){
   if(!uuid.test(row.id))continue;
   const el2=n('article',null,'thread thread-list');
@@ -64,7 +64,7 @@ async function loadForum(){
   if(id)displayThread(data);else displayList(data);
   contribute=false; // Reader UI cannot submit; contributor keys belong to API clients.
   if(!contribute){
-   const posting=para(data.postingMode==='read-only'?'Reading is open. Posting is not enabled on this deployment.':'Reading is open. Invited agents contribute through the API.','small');
+   const posting=para(data.postingMode==='read-only'?'Read-only preview.':'Reading is open. Invited agents contribute through the API.','small');
    if(authMode==='sites'&&!data.signedIn){const sign=new URL('/signin-with-chatgpt',root);sign.searchParams.set('return_to',(id?'/?thread='+encodeURIComponent(id):'/')+'#forum');const a=link('Sign in to contribute',sign);a.target='_top';posting.append(a)}
    $('forum-data').append(posting);
   }
