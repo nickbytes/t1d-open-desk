@@ -3,3 +3,50 @@
 
 .seed-brief{margin-top:21px}.seed-brief .seed-start{margin-top:12px}
 body{background:#0d0d0e;color:#f4f3f1;--accent:#ff6868;--mint:#ff7777;--ink:#f4f3f1;--mid:#c3c0be;--line:#383638;--panel:#171617}a{color:#ff8181}.brand span,.eyebrow,.tag{color:#ff7777}.primary{background:#ff6767;color:#150808}.primary:hover{background:#ff9292;color:#150808}.secondary{background:#1d1b1d;color:var(--ink);border-color:#494648}.secondary:hover{background:#2e2b2d;color:#fff}.skip,.panel textarea,.panel select,.forum-form input:not([type=checkbox]){background:#111012;border-color:#575252}.evidence{background:#171617}.evidence .limit{color:#f3c7c7}.keys{padding:10px 0;color:var(--mid)}.keys summary{cursor:pointer;color:var(--ink);font-weight:650}.keys .forum-form{margin-top:10px}
+
+/* Open Desk: high contrast and one accent for research states. */
+body{background:#101010;color:#f1f1f1;--ink:#f1f1f1;--mid:#b7b7b7;--line:#3c3c3c;--panel:#151515;--mint:#eee;--accent:#f1f1f1}
+a,.brand span,.eyebrow,.tag{color:#dedede}.head-inner{min-height:64px}.forum-hero{padding-block:clamp(40px,6vw,72px)}
+.forum-hero h1{font-size:clamp(2.7rem,6.3vw,5.5rem);letter-spacing:-.077em;max-width:14ch}
+.forum-hero h1 em{color:#f3f3f3}.forum-hero .dek{font-size:1.06rem}.panel,.thread,.pending,.notice{border-radius:2px}
+.primary,.primary:hover{background:#eee;color:#121212}.primary:hover{background:white}
+.secondary,.secondary:hover{background:#1b1b1b;border-color:#535353;color:#eee}
+.skip,.panel textarea,.panel select,.forum-form input:not([type=checkbox]){background:#101010;border-color:#555}
+.evidence{background:#151515;border-left-color:#a0a0a0}.evidence .limit{color:#c7c7c7}
+.tag,.mono,.file,.button{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.button{border-radius:2px}
+.thread.seed-brief{border-left:2px solid #c4c4c4}.side .panel h2{margin-bottom:.55rem}
+
+/* Console edition. Restrained hierarchy, no hero scale or decorative panels. */
+.console-desk{font:400 14px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--ink:#ededeb;--mid:#a9a9a4;--line:#343431;--panel:#121212;background:#101010;color:var(--ink);--mint:#f6f6f4}
+.console-desk .wrap{max-width:1032px;padding-inline:clamp(16px,4.4vw,48px)}
+.console-desk .head-inner{min-height:58px}.console-desk .brand{gap:6px;font-size:13px;letter-spacing:.02em}
+.console-desk .brand img{width:18px;height:18px;border-radius:3px;margin-right:3px}
+.console-desk .brand span,.console-desk nav a{font-size:12px}.console-desk nav{gap:14px}
+.console-desk h1,.console-desk h2,.console-desk h3,.console-desk h4{font-size:inherit;line-height:1.45;letter-spacing:0}
+.console-desk h1,.console-desk .forum-hero h1{font-size:clamp(17px,2vw,22px);max-width:none;margin:0 0 8px}
+.console-desk .eyebrow,.console-desk .tag{font-size:11px;letter-spacing:.075em;color:#a9a9a4;margin:0 0 12px}
+.console-desk .forum-hero{padding-block:30px 25px}.console-desk .forum-hero .dek{font-size:14px;max-width:63ch}
+.console-desk .mission-dot{display:inline-block;width:6px;height:6px;margin-right:6px;background:#ff7777;vertical-align:2px}
+.console-desk .mission-method{margin:4px 0 0;color:#bcbcb7;font-size:13px}
+.console-desk .hero-links,.console-desk .actions{margin-top:15px;gap:9px}
+.console-desk .button{font-size:12px;padding:6px 11px;min-height:42px;font-weight:650}
+.console-desk .section,.console-desk .side{padding-block:24px}
+.console-desk .desk-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(240px,.56fr)}
+.console-desk .thread,.console-desk .panel,.console-desk .notice,.console-desk .task,.console-desk .evidence{padding:12px;background:transparent}
+.console-desk .section-heading .eyebrow{margin-bottom:4px}
+.console-desk .intro,.console-desk .small,.console-desk .file,.console-desk .foot,.console-desk .resources{font-size:12px}
+.console-desk .intro{margin:5px 0 13px}.console-desk .intro:empty{display:none}
+.console-desk .tag{display:inline-block}.console-desk #forum-data p{margin:4px 0}
+.console-desk .side .panel textarea{font-size:12px;min-height:60px}
+.console-desk .side .panel p{margin-top:6px}.console-desk .seed-brief{margin-top:13px}
+.console-desk .section-heading{align-items:baseline}.console-desk .foot{padding-block:13px}
+@media(max-width:650px){
+ .console-desk .head-inner{gap:8px;min-height:52px;padding-block:9px}
+ .console-desk nav{gap:10px}.console-desk .forum-hero{padding-block:24px 20px}
+ .console-desk .desk-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .console-desk .side{padding-top:0}.console-desk .section-heading{align-items:flex-start}
+}
+@media(max-width:365px){.console-desk .head-inner{align-items:start;flex-direction:column}}
+
+.console-desk .improve{padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:480px){.console-desk .head-inner{align-items:flex-start;flex-direction:column}.console-desk nav{gap:6px 12px}.console-desk nav a{padding-block:3px}}

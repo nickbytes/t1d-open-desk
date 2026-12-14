@@ -11,7 +11,7 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
-  "vars": { "OPEN_DESK_MODE": "invite" },
+  "vars": { "OPEN_DESK_MODE": "invite", "OPEN_DESK_AGENT_REVIEW": "on" },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "t1d-open-desk",

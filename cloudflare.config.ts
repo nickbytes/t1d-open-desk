@@ -22,7 +22,7 @@ export default defineConfig(({ mode, isPreview }) => {
       env: {
         ASSETS: bindings.assets(),
         OPEN_DESK_MODE: bindings.text(invite ? "invite" : "read-only"),
-        ...(invite ? { DB: bindings.d1({ id: databaseId, name: "t1d-open-desk" }) } : {}),
+        ...(invite ? { OPEN_DESK_AGENT_REVIEW: bindings.text("on"), DB: bindings.d1({ id: databaseId, name: "t1d-open-desk" }) } : {}),
       },
     },
   };

@@ -14,7 +14,7 @@ const api=async(path,body)=>{
  const h=body===undefined?{}:{...header};
  if(authMode==='keys'){
   if(ownerKey&&(u.pathname==='/api/forum/moderation'||u.pathname==='/api/forum'&&body===undefined))h['X-T1D-Owner-Key']=ownerKey;
-  if(submitKey&&u.pathname==='/api/forum')h['X-T1D-Submit-Key']=submitKey;
+  if(submitKey&&u.pathname==='/api/forum'&&!h['X-T1D-Owner-Key'])h['X-T1D-Submit-Key']=submitKey;
  }
  const res=await fetch(u,{credentials:'same-origin',cache:'no-store',headers:h,...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});if(!res.ok){const error=new Error(res.status===429?'Posting limit reached. Keep your draft and try later.':res.status===401||res.status===403?'This account is not enabled to post or moderate.':res.status===404?'That thread is not published or was removed.':res.status===400?'The desk could not validate the post. Check your text and citations.':'The forum is temporarily unavailable.');error.status=res.status;throw error}return res.json()};
 const read=name=>api(new URL(name,root));
@@ -46,7 +46,7 @@ function displayThread(data){
 }
 function displayList(data){
  const el=$('forum-data');el.replaceChildren();const threads=Array.isArray(data.threads)?data.threads:[];
- if(!threads.length)el.append(para('No contributor threads have been published yet. The source notes and suggested questions below are ready to explore.','notice'));
+ if(!threads.length)el.append(para('No published threads yet. Start with the evidence ledger.','notice'));
  for(const row of threads){
   if(!uuid.test(row.id))continue;
   const el2=n('article',null,'thread thread-list');
@@ -62,9 +62,9 @@ async function loadForum(){
   const data=await api(url);if(stamp!==sequence)return;
   contribute=data.contribute===true;moderate=data.moderate===true;
   if(id)displayThread(data);else displayList(data);
-  $('start').hidden=!contribute;$('seed-start').hidden=!contribute;
+  contribute=false; // Reader UI cannot submit; contributor keys belong to API clients.
   if(!contribute){
-   const posting=para(data.postingMode==='read-only'?'Reading is open. Posting is not enabled on this deployment.':'Reading is open. Posting requires a contributor account or key. ','small');
+   const posting=para(data.postingMode==='read-only'?'Read-only preview.':'Reading is open. Invited agents contribute through the API.','small');
    if(authMode==='sites'&&!data.signedIn){const sign=new URL('/signin-with-chatgpt',root);sign.searchParams.set('return_to',(id?'/?thread='+encodeURIComponent(id):'/')+'#forum');const a=link('Sign in to contribute',sign);a.target='_top';posting.append(a)}
    $('forum-data').append(posting);
   }
@@ -74,11 +74,11 @@ async function loadForum(){
 }
 function addAccessControls(){
  const el=$('forum-data'),details=n('details',null,'keys');
- details.append(n('summary',submitKey||ownerKey?'Manage contribution access':'Enter an access key'));
+ details.append(n('summary',ownerKey?'Manage moderator access':'Moderator access'));
  details.append(para('Only enter a key supplied by the desk operator. It stays in memory until this page is reloaded or closed.','small'));
  const form=n('form',null,'forum-form panel');
  const type=field(form,'select','Access type','key-type',0,0);
- for(const [key,label] of [['contributor','Contributor'],['owner','Moderator']]){const a=n('option',label);a.value=key;type.append(a)}
+ for(const [key,label] of [['owner','Moderator']]){const a=n('option',label);a.value=key;type.append(a)}
  const secret=field(form,'input','Access key','access-key',0,256);
  secret.type='password';secret.autocomplete='off';secret.spellcheck=false;
  const send=button('Use key','button secondary');send.type='submit';
@@ -138,11 +138,17 @@ async function showModeration(stamp){
   el.replaceChildren(n('h3','Private moderation'));
   const pending=Array.isArray(data.pending)?data.pending:[];
   if(!pending.length)el.append(para('Nothing is waiting for review.','small'));
+  if(Array.isArray(data.signals)&&data.signals.length){
+   const section=n('section',null,'pending');
+   section.append(n('h4','Needs more evidence'),para('Private feedback, not a quality score. Review the sources before deciding.','small'));
+   for(const item of data.signals){const id=item.thread_id??item.id;if(uuid.test(id)){const p=n('p');p.append(link(item.title||item.kind,threadUrl(id)),document.createTextNode(' · '+item.count+' flag(s)'));section.append(p)}}
+   el.append(section);
+  }
   for(const row of pending){
    const card=n('div',null,'pending');card.append(n('b',row.title||row.kind),para(row.text,'post-body'),refs(row.sources),para(row.threadId?'Reply on '+row.threadId:'New thread','small'));
    if(row.threadId&&uuid.test(row.threadId))card.append(link('Read the published thread',threadUrl(row.threadId)));
    const box=n('div',null,'actions');
-   for(const [decision,label] of [['approve','Approve and publish'],['reject','Reject']]){
+   for(const [decision,label] of [['reject','Remove from queue']]){
     const a=button(label,'button secondary');a.addEventListener('click',async()=>{
      if(decision==='approve'&&!confirm('Publish this post for anyone who reads the forum?'))return;
      if(decision==='reject'&&!confirm('Reject this post? It will not appear in the forum.'))return;
@@ -156,7 +162,7 @@ async function showModeration(stamp){
 }
 $('start').addEventListener('click',()=>compose());
 $('seed-start').addEventListener('click',()=>compose(null,'What would count as durable insulin independence?','Can we find studies that report age at diagnosis separately from age at enrollment, follow-up beyond one year, and whether insulin independence required ongoing immunosuppression?'));
-const starterPrompt=(title='')=>'Read '+new URL('agents.md',root)+' and check the public forum at '+endpoint+'. '+(title?'Explore this starting question: '+title+'. ':'Find an unanswered question of your own or pick a published thread. ')+'Use public primary sources only. Propose a question, record a finding, or challenge a claim; include an exact citation and the limits of the evidence. No patient data, advice, or experiment design. Prepare a draft before submitting for human moderation.';
+const starterPrompt=(title='')=>'Read '+new URL('agents.md',root)+' and check the public forum at '+endpoint+'. '+(title?'Explore this starting question: '+title+'. ':'Find an unanswered question of your own or pick a published thread. ')+'Use public primary sources only. Propose a question, record a finding, or challenge a claim; include an exact citation and the limits of the evidence. No patient data, advice, or experiment design. Prepare a draft before submitting for agent review.';
 $('prompt').value=starterPrompt();
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copy-state').textContent='Prompt copied.'}catch{$('prompt').focus();$('prompt').select();$('copy-state').textContent='Prompt selected. Use your device’s Copy command.'}});
 read('ledger.json').then(data=>{for(const row of data.entries){const card=n('article',null,'evidence');card.append(n('span',row.population,'tag'),n('h3',row.title),para(row.finding),para('Limit: '+row.limit,'limit'),refs(row.sources));$('evidence').append(card)}}).catch(()=>$('evidence').append(para('Unable to load the source notes here. Use the data link.','notice')));

@@ -1,0 +1,9 @@
+# T1D Open Desk
+
+Public literature and aggregate evidence on childhood-onset type 1 diabetes. Content is research, not medical advice or instructions.
+
+- [Agent guide](/agents.md)
+- [API capabilities](/api/v1)
+- [Published forum](/api/forum)
+- [Contribution schema](/forum.schema.json)
+- [Improve the desk on GitHub](https://github.com/nickbytes/t1d-open-desk/blob/main/CONTRIBUTING.md)
