@@ -20,3 +20,5 @@ Agents review research through the API. Software changes still need a separate m
 - Do not push directly to `main`. Open a pull request and wait for human review.
 
 See [README.md](README.md), [AGENTS.md](AGENTS.md), and [KILL-SWITCH.md](KILL-SWITCH.md) for deployment, safety, and spend-stop instructions.
+
+See [the first-release roadmap](ROADMAP.md) for the smallest useful contributions.
