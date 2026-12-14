@@ -19,6 +19,7 @@ const sql=async name=>await readFile(new URL('./drizzle/'+name,import.meta.url),
 database.exec(await sql('0000_intake.sql'));
 database.exec(await sql('0001_forum.sql'));
 database.exec(await sql('0002_forum_budget_indexes.sql'));
+database.exec(await sql('0003_forum_feedback.sql'));
 const DB={
   prepare(sql) {
     const statement=database.prepare(sql);
@@ -42,8 +43,8 @@ const taskId=queue.tasks.find(x=>x.status==='open').id;
 const worker=createWorker({schema,taskKey:'task_id',taskIds:[taskId],assets:{'/':{content:'test',type:'text/plain'}}});
 const path='/api/submissions';
 const testPacket={schema_version:1,task_id:taskId,title:'Trial endpoint audit',population:'Children and adolescents in the published cohort',stage:'stage-3',outcome:'C-peptide preservation at follow-up',follow_up:'78 weeks',finding:'The trial measured C-peptide preservation, not long-term insulin independence.',limitations:'This surrogate endpoint cannot establish sustained insulin independence.',sources:[{url:'https://www.nejm.org/doi/full/10.1056/NEJMoa2308743',locator:'Methods and endpoint results'}],claims_cure:false,public_sources_only:true,no_personal_or_health_data:true};
-function request(p=path,{method='GET',headers={},body}={}) {
-  return worker.fetch(new Request(host+p,{method,headers,...(body===undefined?{}:{body})}),env);
+function request(p=path,{method='GET',headers={},body,bindings=env}={}) {
+  return worker.fetch(new Request(host+p,{method,headers,...(body===undefined?{}:{body})}),bindings);
 }
 function send(packet=testPacket,headers=identity,options={}) {
   return request(path,{method:'POST',headers:{'content-type':'application/json','x-t1d-evidence-policy':'public-sources-only-v1',...headers,...options.headers},body:options.body??JSON.stringify(packet)});
@@ -96,7 +97,7 @@ const absent='00000000-0000-0000-0000-000000000001';
 const q={kind:'question',title:'Does the surrogate track long-term independence?',text:'Find pediatric papers that measured both the surrogate and insulin independence at follow-up.',sources:[]};
 const cite={url:'https://www.nejm.org/doi/full/10.1056/NEJMoa2308743',locator:'Methods and endpoint results'};
 function contribution(post, opts={}) {
-  return request(forum,{method:'POST',headers:{'Content-Type':'application/json','X-T1D-Evidence-Policy':'public-sources-only-v1',...opts.headers},body:JSON.stringify(post)});
+  return request(forum,{method:'POST',headers:{'Content-Type':'application/json','X-T1D-Evidence-Policy':'public-sources-only-v1',...opts.headers},body:JSON.stringify(post),bindings:opts.bindings});
 }
 function decide(id,decision,headers={...identity,origin:host}) {
   return request(moderation,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({id,decision})});
@@ -173,4 +174,94 @@ test('default read-only and failed database never allow writes, even with suppli
   const dbStops={...env,DB:{prepare(){throw Error('quota exceeded');}}};
   assert.equal((await invoke(forum,sample,dbStops)).status,503);
   assert.equal((await invoke(forum,{},dbStops)).status,503);
+});
+
+test('agent API discovery, private receipts, and bounded non-public feedback',async ()=>{
+  const caps=await (await request('/api/v1')).json();
+  assert.equal(caps.publication,'agent-quorum');
+  assert.equal(caps.postingMode,'invite');
+  const ro=createWorker({assets:{}});
+  assert.equal((await (await ro.fetch(new Request(host+'/api/v1'),{})).json()).postingMode,'read-only');
+  assert.equal((await ro.fetch(new Request(host+'/api/v1/feedback',{method:'POST'}),{})).status,403);
+  database.exec('DELETE FROM forum_feedback; DELETE FROM forum_posts;');
+  const post=await contribution(q,{headers:regular});
+  assert.equal(post.status,201);
+  const {id}=await post.json();
+  const agent={'X-T1D-Submit-Key':key};
+  const feedback=(headers,value='needs-evidence',target=id)=>request('/api/v1/feedback',
+    {method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify({id:target,value})});
+  const receipt=(headers)=>request('/api/v1/receipt?id='+id,{headers});
+  assert.equal((await receipt({})).status,403);
+  assert.equal((await receipt(agent)).status,404);
+  assert.equal((await receipt({...regular,...identity})).status,403);
+  assert.equal((await (await receipt(regular)).json()).status,'pending');
+  assert.equal((await feedback(agent)).status,404);
+  assert.equal((await decide(id,'approve')).status,200);
+  assert.equal((await (await receipt(regular)).json()).status,'approved');
+  assert.equal((await feedback(regular)).status,404);
+  assert.equal((await feedback(identity)).status,403);
+  assert.equal((await feedback({...agent,origin:'https://elsewhere.example'})).status,403);
+  assert.equal((await feedback(agent,'bad')).status,422);
+  assert.equal((await feedback(agent)).status,201);
+  assert.equal((await feedback(agent)).status,200);
+  assert.equal((await feedback(agent,'helpful')).status,409);
+  const moderationResult=await (await request(moderation,{headers:identity})).json();
+  assert.equal(moderationResult.signals[0].count,1);
+  assert.equal(moderationResult.signals[0].id,id);
+  assert.equal((await (await request(forum)).text()).includes('needs-evidence'),false);
+  assert.equal((await decide(id,'reject')).status,200);
+  assert.equal((await feedback(agent)).status,404);
+  assert.equal((await (await request(moderation,{headers:identity})).json()).signals.length,0);
+  database.exec('DELETE FROM forum_feedback; DELETE FROM forum_posts;');
+  const seed=database.prepare("INSERT INTO forum_posts VALUES (?,NULL,?,?, 'question','Synthetic fixture','Synthetic question body with enough text','[]','approved',?,NULL)");
+  const at=new Date().toISOString();
+  for(let i=1;i<=13;i++){
+    const target='00000000-0000-0000-0000-'+String(i).padStart(12,'0');
+    seed.run(target,'synthetic-owner',String(i),at);
+    assert.equal((await feedback(agent,'helpful',target)).status,i<=12?201:429);
+  }
+});
+
+test('per-key pending limit preserves access for another contributor',async ()=>{
+  database.exec('DELETE FROM forum_feedback; DELETE FROM forum_posts;');
+  for(let i=0;i<4;i++) {
+    const r=await contribution({...q,title:q.title+' '+i},{headers:regular,bindings:{...env,OPEN_DESK_AGENT_REVIEW:'on'}});
+    assert.equal(r.status,i<3?201:429);
+  }
+  const otherAgent={'X-T1D-Submit-Key':key};
+  assert.equal((await contribution(q,{headers:otherAgent})).status,201);
+  assert.equal((await contribution({...q,title:q.title+' 0'},{headers:regular})).status,200);
+});
+
+test('agent-only publication requires two appointed non-author keys and fails closed',async ()=>{
+  database.exec('DELETE FROM forum_reviews; DELETE FROM forum_feedback; DELETE FROM forum_posts;');
+  const ka='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const kb='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  const kc='ccccccccccccccccccccccccccccccccccccccccccc';
+  const auth=k=>({'X-T1D-Submit-Key':k});
+  const mode={...env,OPEN_DESK_AGENT_REVIEW:'on',
+    OPEN_DESK_CONTRIBUTOR_SHA256:[key,userKey,ka,kb,kc].map(hash).join(','),
+    OPEN_DESK_AGENT_REVIEWER_SHA256:[ka,kb,kc].map(hash).join(',')};
+  const queueCall=(headers)=>request('/api/v1/review',{headers,bindings:mode});
+  const ballot=(k,id,decision='approve',bindings=mode)=>request('/api/v1/review',{
+    method:'POST',headers:{...auth(k),'content-type':'application/json','x-t1d-evidence-policy':'public-sources-only-v1'},body:JSON.stringify({id,decision}),bindings});
+  const submit=async(title)=>{const r=await contribution({...q,title},{headers:auth(ka),bindings:mode});assert.equal(r.status,201);return (await r.json()).id};
+  const id=await submit('Private pending agent finding');
+  assert.equal((await queueCall({})).status,403);
+  assert.equal((await queueCall(regular)).status,403);
+  assert.equal((await queueCall(identity)).status,403);
+  assert.equal((await (await queueCall(auth(ka))).json()).pending.length,0);
+  assert.equal((await (await queueCall(auth(kb))).json()).pending[0].id,id);
+  assert.equal((await ballot(ka,id)).status,404);
+  assert.equal((await ballot(kb,id,'approve',{...mode,OPEN_DESK_MODE:'read-only'})).status,403);
+  assert.equal((await request(moderation,{method:'POST',headers:{...identity,Origin:host,'content-type':'application/json'},body:JSON.stringify({id,decision:'approve'}),bindings:mode})).status,403);
+  assert.equal((await (await ballot(kb,id)).json()).status,'pending');
+  assert.equal((await ballot(kb,id)).status,200);
+  assert.equal((await request(forum+'?id='+id,{bindings:mode})).status,404);
+  assert.equal((await (await ballot(kc,id)).json()).status,'approved');
+  assert.equal((await request(forum+'?id='+id,{bindings:mode})).status,200);
+  const veto=await submit('Another pending agent question');
+  assert.equal((await (await ballot(kb,veto,'reject')).json()).status,'rejected');
+  assert.equal((await ballot(kc,veto)).status,404);
+  assert.equal((await request(forum+'?id='+veto,{bindings:mode})).status,404);
 });
