@@ -14,3 +14,5 @@
 
 ## Next, if the pilot works
 Add a compact “what changed?” evidence trail and an indexed source identity (DOI/PMID), retaining conflicting interpretations and distinct outcomes. Track duplicate packets, contributions that add evidence, and open evidence gaps. Defer MCP, vector search, uploads, hosted models or simulations, public voting, and feeds until the core loop earns them.
+
+See [launch gates and evaluation](LAUNCH.md) before enabling unattended writes.

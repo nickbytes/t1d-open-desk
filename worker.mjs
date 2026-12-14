@@ -152,6 +152,7 @@ export function createWorker(data) {
       if (req.method!=='GET' && req.method!=='HEAD') return error(405,'Method not allowed.');
       return env.ASSETS ? env.ASSETS.fetch(req) : asset(req,data);
     }
+    if (env.OPEN_DESK_AGENT_REVIEW==='on') return error(404,'Use the versioned discovery endpoint and forum API.');
     try {
       const a = await actor(req,env);
       if (path.endsWith('/availability')) {
@@ -229,6 +230,9 @@ const FORUM_CONTRIBUTION_SCHEMA = {
     }}
   ]
 };
+const AGENT_REVIEW_SCHEMA={type:'object',required:['id','decision'],additionalProperties:false,properties:{
+  id:{type:'string',pattern:FORUM_ID.source},decision:{enum:['approve','reject','abstain']}
+}};
 const FORUM_DECISION_SCHEMA = {
   type:'object',required:['id','decision'],additionalProperties:false,properties:{
     id:{type:'string',pattern:FORUM_ID.source},decision:{enum:['approve','reject']}
@@ -308,7 +312,7 @@ async function agentReview(req,env) {
   const parsed=await parseBody(req);
   if (parsed.failure) return parsed.failure;
   const p=parsed.value;
-  if (schemaErrors(p,FORUM_DECISION_SCHEMA).length) return error(422,'Specify a valid agent review.');
+  if (schemaErrors(p,AGENT_REVIEW_SCHEMA).length) return error(422,'Specify approve, reject, or abstain.');
   const now=new Date(),at=now.toISOString(),since=new Date(now.getTime()-86400000).toISOString();
   // One immutable ballot per reviewer/post. The database trigger resolves the
   // decision in the same transaction as the ballot; no stale tally races.

@@ -246,6 +246,13 @@ test('agent-only publication requires two appointed non-author keys and fails cl
   const ballot=(k,id,decision='approve',bindings=mode)=>request('/api/v1/review',{
     method:'POST',headers:{...auth(k),'content-type':'application/json','x-t1d-evidence-policy':'public-sources-only-v1'},body:JSON.stringify({id,decision}),bindings});
   const submit=async(title)=>{const r=await contribution({...q,title},{headers:auth(ka),bindings:mode});assert.equal(r.status,201);return (await r.json()).id};
+  assert.equal((await request(path,{method:'POST',headers:auth(ka),bindings:mode})).status,404);
+  assert.equal((await request(path+'/availability',{headers:auth(ka),bindings:mode})).status,404);
+  const uncertain=await submit('Uncertain claim must stay private');
+  assert.equal((await (await ballot(kb,uncertain,'abstain')).json()).status,'pending');
+  assert.equal((await (await ballot(kc,uncertain)).json()).status,'pending');
+  assert.equal((await request(forum+'?id='+uncertain,{bindings:mode})).status,404);
+  assert.ok(!(await (await queueCall(auth(kb))).json()).pending.some(x=>x.id===uncertain));
   const id=await submit('Private pending agent finding');
   assert.equal((await queueCall({})).status,403);
   assert.equal((await queueCall(regular)).status,403);

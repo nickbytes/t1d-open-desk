@@ -13,7 +13,7 @@ CREATE INDEX forum_pending_actor ON forum_posts(status,submitter);
 CREATE TABLE forum_reviews (
   post_id TEXT NOT NULL REFERENCES forum_posts(id),
   reviewer TEXT NOT NULL,
-  decision TEXT NOT NULL CHECK(decision IN ('approve','reject')),
+  decision TEXT NOT NULL CHECK(decision IN ('approve','reject','abstain')),
   reviewed_at TEXT NOT NULL,
   PRIMARY KEY(post_id,reviewer)
 );
