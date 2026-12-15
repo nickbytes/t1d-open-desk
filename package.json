@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare:site": "node build-native.mjs",
-    "test": "node --test worker.test.mjs"
+    "test": "node --test worker.test.mjs findings.test.mjs"
   },
   "devDependencies": {
     "cf": "1.0.0-rc.1",

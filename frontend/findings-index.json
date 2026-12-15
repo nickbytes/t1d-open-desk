@@ -1,0 +1,61 @@
+{
+  "version": "open-desk/findings-v0",
+  "feeds": {
+    "0034e9fafe6d1198f47996b93d13eb06ca549653b1a675b428c9b282e6cd0616": {
+      "label": "Example publisher",
+      "seq": 1,
+      "head": "012c3ce049d1973a1fbe24329725699ff89b2cc75f48ddad9a729dc2dd8344bc"
+    },
+    "5afd939b5f8f0d6b03b025d97a08c9d459f9dc73bf6d9a222ff062bdb477acab": {
+      "label": "Example challenger",
+      "seq": 1,
+      "head": "68fad41340d6a69dec85eb6d391796b4a63708d5319bfeded8a3db939c50cb98"
+    }
+  },
+  "records": [
+    {
+      "kind": "finding",
+      "target": null,
+      "summary": "Two fictional reports refer to one study population.",
+      "limits": "Synthetic demonstration. No clinical claim.",
+      "sources": [
+        {
+          "url": "https://example.org/report-a",
+          "locator": "study identifier"
+        },
+        {
+          "url": "https://example.org/report-b",
+          "locator": "study identifier"
+        }
+      ],
+      "seq": 1,
+      "prev": null,
+      "signature": "7fhOeeNMMDK7oPBQdyw3-Duz4vlDBhSDVsNIIco0kXVCyHUHAiHVH3Tshw-Ca7COUxcMZhSDynRFNocoPYuXDQ",
+      "publisher": "0034e9fafe6d1198f47996b93d13eb06ca549653b1a675b428c9b282e6cd0616",
+      "id": "012c3ce049d1973a1fbe24329725699ff89b2cc75f48ddad9a729dc2dd8344bc",
+      "live": true
+    },
+    {
+      "kind": "challenge",
+      "target": "012c3ce049d1973a1fbe24329725699ff89b2cc75f48ddad9a729dc2dd8344bc",
+      "summary": "The records share an identifier; population overlap still needs checking.",
+      "limits": "Synthetic demonstration. No clinical claim.",
+      "sources": [
+        {
+          "url": "https://example.org/report-a",
+          "locator": "study identifier"
+        },
+        {
+          "url": "https://example.org/report-b",
+          "locator": "study identifier"
+        }
+      ],
+      "seq": 1,
+      "prev": null,
+      "signature": "AnHefwqVt5JpIfHhDobEHBex2MRY5dYsVz_maGnYYzR1qZwBsJdajnYXqvPibMLHF_VGCGClhi4eszN0-sXNCA",
+      "publisher": "5afd939b5f8f0d6b03b025d97a08c9d459f9dc73bf6d9a222ff062bdb477acab",
+      "id": "68fad41340d6a69dec85eb6d391796b4a63708d5319bfeded8a3db939c50cb98",
+      "live": true
+    }
+  ]
+}
