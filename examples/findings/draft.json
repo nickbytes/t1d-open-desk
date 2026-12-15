@@ -1,0 +1,16 @@
+{
+  "kind": "finding",
+  "target": null,
+  "summary": "Two fictional reports refer to one study population.",
+  "limits": "Synthetic demonstration. No clinical claim.",
+  "sources": [
+    {
+      "url": "https://example.org/report-a",
+      "locator": "study identifier"
+    },
+    {
+      "url": "https://example.org/report-b",
+      "locator": "study identifier"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "label": "Example publisher",
+    "pin": "0034e9fafe6d1198f47996b93d13eb06ca549653b1a675b428c9b282e6cd0616",
+    "file": "example-finding.json"
+  },
+  {
+    "label": "Example challenger",
+    "pin": "5afd939b5f8f0d6b03b025d97a08c9d459f9dc73bf6d9a222ff062bdb477acab",
+    "file": "example-challenge.json"
+  }
+]

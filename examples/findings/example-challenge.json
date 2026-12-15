@@ -1,0 +1,25 @@
+{
+  "version": "open-desk/findings-v0",
+  "key": "MCowBQYDK2VwAyEA7pEvjgEjLg2IcDg9ag5LafFXW2DriQZ7VrL2fNzRgNc",
+  "records": [
+    {
+      "kind": "challenge",
+      "target": "012c3ce049d1973a1fbe24329725699ff89b2cc75f48ddad9a729dc2dd8344bc",
+      "summary": "The records share an identifier; population overlap still needs checking.",
+      "limits": "Synthetic demonstration. No clinical claim.",
+      "sources": [
+        {
+          "url": "https://example.org/report-a",
+          "locator": "study identifier"
+        },
+        {
+          "url": "https://example.org/report-b",
+          "locator": "study identifier"
+        }
+      ],
+      "seq": 1,
+      "prev": null,
+      "signature": "AnHefwqVt5JpIfHhDobEHBex2MRY5dYsVz_maGnYYzR1qZwBsJdajnYXqvPibMLHF_VGCGClhi4eszN0-sXNCA"
+    }
+  ]
+}
