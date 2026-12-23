@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare:site": "node build-native.mjs",
-    "test": "node --test worker.test.mjs"
+    "prepare:site": "node build-archive.mjs",
+    "test": "node --test worker.test.mjs",
+    "test:archive": "node build-archive.mjs && node --test archive.test.mjs"
   },
   "devDependencies": {
     "cf": "1.0.0-rc.1",
