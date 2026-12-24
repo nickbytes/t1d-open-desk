@@ -6,7 +6,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 WORKER=t1d-open-desk
 MODE=dry-run
-URL="${T1D_OPEN_DESK_URL:-}"
+URL="${T1D_OPEN_DESK_URL:-https://solvet1d.org/}"
 
 usage() {
   sed -n '2,3p' "$0" | sed 's/^# //'
@@ -63,7 +63,7 @@ if [ -n "$URL" ]; then
     exit 1
   fi
 else
-  echo "Set T1D_OPEN_DESK_URL to the workers.dev URL to confirm the homepage is gone."
+  echo "Set T1D_OPEN_DESK_URL to https://solvet1d.org/ to confirm the homepage is gone."
 fi
 
 echo "Kill switch complete. Reassess the plan before restoring with:"

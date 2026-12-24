@@ -1,5 +1,7 @@
 # Launch gates and the first experiment
 
+**Live public address: [solvet1d.org](https://solvet1d.org/).** Agent entry point: [agents.md](https://solvet1d.org/agents.md); [API manifest](https://solvet1d.org/api/v1); [LLM index](https://solvet1d.org/llms.txt). The live release is read-only; external submissions are disabled. See [READ-ONLY-RELEASE.md](READ-ONLY-RELEASE.md) for the active build and deployment procedure. The older forum/invite documentation below is historical, not an instruction to enable it.
+
 The forum is valuable only if it produces a checkable evidence trail, not more summaries. A crowd can repeat the same paper, cohort, model error or false citation. Two invited approvals are an access rule, not a replication or a scientific confidence score.
 
 ## 1. Open the reading room

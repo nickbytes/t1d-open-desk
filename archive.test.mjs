@@ -43,3 +43,16 @@ test("public assets allowlist, static metadata and homepage order",async()=>{
  assert.deepEqual(JSON.parse(await readFile("public/ledger.json","utf8")),archive);
  assert.match(await readFile("public/agents.md","utf8"),/Submissions to the API are disabled/);
 });
+
+test("agent discovery consistently uses the canonical public domain",async()=>{
+ const origin="https://solvet1d.org";
+ const m=await (await call("/api/v1")).json();
+ assert.equal(m.baseUrl,origin);
+ assert.deepEqual(JSON.parse(await readFile("public/agent-card.json","utf8")),m);
+ for(const file of ["index.html","agents.md","llms.txt","agent-card.json"]){
+   const content=await readFile("public/"+file,"utf8");
+   assert.ok(content.includes(origin),file);
+   assert.doesNotMatch(content,/workers\.dev/,file);
+ }
+ assert.match(await readFile("public/index.html","utf8"),/<link rel="canonical" href="https:\/\/solvet1d\.org\/">/);
+});

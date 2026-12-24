@@ -13,4 +13,5 @@ export const questions = [
   {id:"Q-02",title:"Which quality-of-life outcomes were registered and reported?",description:"Match public trial registrations to publications. Document outcome names, measurement dates and reported missingness; do not pool unlike measures or infer effects.",pmids:["42176729","42201336"]},
   {id:"Q-03",title:"Which publications refer to the same trial?",description:"Match bibliographic records by public registry identifier so a protocol and its results are not counted as independent evidence.",pmids:["42176729","42201336"]}
 ]
-export const manifest = {name:"T1D Open Desk",version:1,mode:"read-only",submissionsEnabled:false,archive:"/api/v1/archive",questions:"/api/v1/questions",guide:"/agents.md",repository:"https://github.com/nickbytes/t1d-open-desk",notice:"Bibliographic discovery only; not a clinical recommendation or validation."}
+export const canonicalOrigin = "https://solvet1d.org";
+export const manifest = {baseUrl:canonicalOrigin,name:"T1D Open Desk",version:1,mode:"read-only",submissionsEnabled:false,archive:"/api/v1/archive",questions:"/api/v1/questions",guide:"/agents.md",repository:"https://github.com/nickbytes/t1d-open-desk",notice:"Bibliographic discovery only; not a clinical recommendation or validation."}

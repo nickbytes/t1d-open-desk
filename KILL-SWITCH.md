@@ -34,7 +34,7 @@ Do not run `--execute` unless you intend to take the site down.
 After `--execute`:
 
 - `npx --no-install cf workers list` no longer includes `t1d-open-desk`.
-- The site URL, usually `https://t1d-open-desk.<account>.workers.dev`, does not serve the homepage. A request should fail or return a Cloudflare error, not the Open Desk UI or `/api/forum` data.
+- The canonical site URL, `https://solvet1d.org/`, and the retained legacy workers.dev fallback does not serve the homepage. A request should fail or return a Cloudflare error, not the Open Desk UI or `/api/forum` data.
 
 The script prints these checks. Keep the live URL from the original deploy notes so you know what to request.
 
